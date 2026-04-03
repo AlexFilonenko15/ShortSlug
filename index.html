@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Minimal Shortener</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #fafafa; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border: 1px solid #eee; width: 350px; }
+        input { width: 100%; padding: 10px; box-sizing: border-box; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        #result { margin-top: 20px; text-align: center; min-height: 20px; }
+        a { color: #007bff; text-decoration: none; word-break: break-all; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <form id="urlForm" onsubmit="event.preventDefault(); shortenUrl();">
+        <input type="text" id="urlInput" placeholder="Вставьте ссылку..." required>
+        <button type="submit">Сократить</button>
+    </form>
+    
+    <div id="result"></div>
+</div>
+
+<script>
+    async function shortenUrl() {
+        const input = document.getElementById('urlInput');
+        const resultDiv = document.getElementById('result');
+        const originalUrl = input.value.trim();
+
+        resultDiv.innerHTML = "⏳ Секунду...";
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/url', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: originalUrl })
+            });
+
+            if (!response.ok) throw new Error('Ошибка сервера');
+
+            const data = await response.json();
+            const shortUrl = `http://127.0.0.1:8000/${data.slug}`;
+
+            // Выводим результат так, чтобы он не исчезал
+            resultDiv.innerHTML = `
+                <div style="font-size: 0.9rem; color: #666; margin-bottom: 5px;">Ваша ссылка:</div>
+                <a href="${shortUrl}" target="_blank">${shortUrl}</a>
+            `;
+        } catch (err) {
+            resultDiv.innerHTML = `<span style="color:red">Ошибка: ${err.message}</span>`;
+        }
+    }
+</script>
+
+</body>
+</html>
